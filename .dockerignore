@@ -1,0 +1,15 @@
+# Exclude everything by default
+**
+
+# Allow required application files
+!Dockerfile
+!requirements.txt
+!main.py
+!config.py
+!credentials.py
+!skylight_client.py
+
+# Allow action handlers
+!actions/
+!actions/__init__.py
+!actions/pihole.py

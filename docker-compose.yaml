@@ -1,0 +1,83 @@
+
+version: "3.8"
+
+services:
+  bridge:
+    image: skylight-bridge:0.1.0
+
+    environment:
+      CREDENTIAL_MODE: secrets
+      TZ: America/Chicago
+
+    configs:
+      - source: skylight_bridge_config_v2
+        target: /app/config.json
+        uid: "10001"
+        gid: "10001"
+        mode: 0440
+
+    secrets:
+      - source: skylight_email
+        target: skylight_email
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+
+      - source: skylight_password
+        target: skylight_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+
+      - source: pihole_minecraft_password
+        target: pihole_minecraft_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+
+    deploy:
+      mode: replicated
+      replicas: 1
+
+      placement:
+        constraints:
+          - node.hostname == minecraft
+
+      restart_policy:
+        condition: any
+        delay: 10s
+
+      update_config:
+        parallelism: 1
+        order: stop-first
+
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          memory: 64M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+configs:
+  skylight_bridge_config_v2:
+    external: true
+
+secrets:
+  skylight_email:
+    external: true
+
+  skylight_password:
+    external: true
+
+  pihole_minecraft_password:
+    external: true

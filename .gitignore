@@ -1,0 +1,24 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# PyCharm
+.idea/
+
+# Credentials
+.env
+.env.*
+secrets/
+*.secret
+*.pem
+*.key
+credentials.json
+
+# Logs
+*.log
+
+# Environment-specific configuration
+config.json
