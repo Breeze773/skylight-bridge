@@ -152,8 +152,8 @@ The primary instance is enabled and the secondary is disabled in this example. A
 ```json
 {
   "skylight": {
-    "frame_id": "1234567",
-    "list_id": "2345678",
+    "frame_id": "[Your_Frame_ID]",
+    "list_id": "[Your_List_ID]",
     "list_name": "Home Controls",
     "poll_interval": 30
   },
@@ -167,13 +167,13 @@ The primary instance is enabled and the secondary is disabled in this example. A
     "instances": [
       {
         "name": "pihole-primary",
-        "url": "http://192.168.1.10:18080",
+        "url": "http://[PRIMARY-PI-HOLE-IP]:18080",
         "enabled": true,
         "password_secret": "pihole_primary_password"
       },
       {
         "name": "pihole-secondary",
-        "url": "http://192.168.1.11:18080",
+        "url": "http://[SECONDARY-PI-HOLE-IP]:18080",
         "enabled": false,
         "password_secret": "pihole_secondary_password"
       }
@@ -182,7 +182,7 @@ The primary instance is enabled and the secondary is disabled in this example. A
   "controls": [
     {
       "name": "Block YouTube",
-      "item_id": "345678901",
+      "item_id": "[ITEM-ID]",
       "enabled": true,
       "type": "toggle",
       "action": "pihole_domain_block",
