@@ -13,6 +13,17 @@ def load_config():
     return config
 
 
+def validate_group_name(group_name):
+    if not isinstance(group_name, str) or not group_name.strip():
+        raise ValueError(
+            "group_name must be a non-empty string"
+        )
+
+    if group_name.strip().casefold() == "default":
+        raise ValueError(
+            "The Default Pi-hole group cannot be toggled"
+        )
+
 def validate_config(config):
     skylight = config["skylight"]
 
@@ -48,6 +59,17 @@ def validate_config(config):
         if control["type"] != "toggle":
             raise ValueError(
                 f"Unsupported control type: {control['type']}"
+            )
+        if control["action"] == "pihole_group_toggle":
+            parameters = control.get("parameters")
+
+            if not isinstance(parameters, dict):
+                raise ValueError(
+                    "pihole_group_toggle requires parameters"
+                )
+
+            validate_group_name(
+                parameters.get("group_name")
             )
 
     if not isinstance(config["settings"]["dry_run"], bool):

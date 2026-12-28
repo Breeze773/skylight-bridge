@@ -9,7 +9,7 @@ from pyskylight import PasswordAuth, Skylight
 
 from config import load_config
 from skylight_client import SkylightClient
-from actions.pihole import PiHoleAction
+from actions.pihole import PiHoleAction, PiHoleGroupAction
 
 
 logger = logging.getLogger("skylight-bridge")
@@ -20,18 +20,26 @@ async def execute_action(control, state, handlers, dry_run):
 
     handler = handlers.get(action_name)
 
-    if handler is None:
+    parameter_names = {
+        "pihole_domain_block": "domains",
+        "pihole_group_toggle": "group_name"
+    }
+
+    parameter_name = parameter_names.get(action_name)
+
+    if handler is None or parameter_name is None:
         raise ValueError(
             f"Unsupported action: {action_name}"
         )
 
+    target = control["parameters"][parameter_name]
+
     return await asyncio.to_thread(
         handler.execute,
-        control["parameters"]["domains"],
+        target,
         state,
         dry_run=dry_run
     )
-
 
 async def monitor(client, config, handlers):
     previous_states = {}
@@ -188,6 +196,10 @@ async def main():
 
     handlers = {
         "pihole_domain_block": PiHoleAction(
+            config["pihole"],
+            pihole_passwords
+        ),
+        "pihole_group_toggle": PiHoleGroupAction(
             config["pihole"],
             pihole_passwords
         )
