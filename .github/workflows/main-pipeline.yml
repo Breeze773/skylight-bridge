@@ -59,7 +59,7 @@ jobs:
         run: python -m unittest discover -s tests/integration -t . -v
 
   build-and-test:
-    name: Build and Test
+    name: Build and Test Image
     needs: [unit-tests, integration-tests]
     runs-on: ubuntu-latest
 
