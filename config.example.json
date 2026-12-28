@@ -27,21 +27,31 @@
       }
     ]
   },
-  "controls": [
-    {
-      "name": "Block YouTube",
-      "item_id": "345678901",
-      "enabled": true,
-      "type": "toggle",
-      "action": "pihole_domain_block",
-      "parameters": {
-        "domains": [
-          "youtube.com",
-          "www.youtube.com",
-          "m.youtube.com",
-          "youtu.be"
-        ]
-      }
+"controls": [
+  {
+    "name": "Block YouTube",
+    "item_id": "from-skylight-api",
+    "enabled": true,
+    "type": "toggle",
+    "action": "pihole_domain_block",
+    "parameters": {
+      "domains": [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be"
+      ]
     }
-  ]
+  },
+  {
+    "name": "Block Roblox",
+    "item_id": "from-skylight-api",
+    "enabled": true,
+    "type": "toggle",
+    "action": "pihole_group_toggle",
+    "parameters": {
+      "group_name": "Roblox"
+    }
+  }
+]
 }
