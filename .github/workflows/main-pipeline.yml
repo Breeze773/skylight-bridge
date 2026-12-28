@@ -1,4 +1,4 @@
-name: Docker CI and Publish
+name: Pipeline to Test Code and Publish artifacts
 
 on:
   push:
