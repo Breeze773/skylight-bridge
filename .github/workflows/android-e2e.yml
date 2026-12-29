@@ -1,0 +1,54 @@
+name: Android E2E Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/android-emulator-poc
+
+permissions:
+  contents: read
+
+jobs:
+  android-emulator:
+    name: Android Emulator Smoke Test
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Enable KVM hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+          ls -l /dev/kvm
+
+      - name: Launch Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          avd-name: Skylight_POC
+          emulator-boot-timeout: 600
+          disable-animations: true
+          script: bash tests/e2e/android/emulator_smoke_test.sh
+
+      - name: Upload emulator screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-emulator-screenshot
+          path: artifacts/android-emulator.png
+          if-no-files-found: warn
+          retention-days: 7
