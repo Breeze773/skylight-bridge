@@ -58,9 +58,119 @@ jobs:
       - name: Run integration tests
         run: python -m unittest discover -s tests/integration -t . -v
 
+  live-integration-tests:
+    name: Live Pi-hole Integration Tests
+
+    needs: integration-tests
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    env:
+      PIHOLE_LIVE_TESTS: "1"
+      PIHOLE_TEST_IMAGE: ghcr.io/breeze773/pihole-test:core6.5-web6.6.1-ftl6.8
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Install DNS test utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dnsutils
+
+      - name: Generate temporary Pi-hole credentials
+        shell: bash
+        run: |
+          PASSWORD=$(openssl rand -hex 18)
+
+          echo "::add-mask::$PASSWORD"
+          echo "PIHOLE_TEST_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Pull Pi-hole test image
+        run: docker pull "$PIHOLE_TEST_IMAGE"
+
+      - name: Start Pi-hole test container
+        shell: bash
+        run: |
+          export FTLCONF_webserver_api_password="$PIHOLE_TEST_PASSWORD"
+
+          docker run -d \
+            --name pihole-integration-test \
+            --network bridge \
+            -p 127.0.0.1:18081:80/tcp \
+            -p 127.0.0.1:1053:53/tcp \
+            -p 127.0.0.1:1053:53/udp \
+            -e TZ=America/Chicago \
+            -e FTLCONF_webserver_api_password \
+            -e FTLCONF_dns_listeningMode=ALL \
+            -e FTLCONF_dns_blocking_mode=NULL \
+            -e 'FTLCONF_dns_upstreams=1.1.1.1;1.0.0.1' \
+            "$PIHOLE_TEST_IMAGE"
+
+      - name: Wait for Pi-hole readiness
+        shell: bash
+        run: |
+          for attempt in $(seq 1 60); do
+
+            STATUS=$(docker inspect \
+              pihole-integration-test \
+              --format '{{.State.Health.Status}}')
+
+            echo "Attempt $attempt: $STATUS"
+
+            if [ "$STATUS" = "healthy" ]; then
+              echo "Pi-hole is ready"
+              exit 0
+            fi
+
+            sleep 2
+
+          done
+
+          echo "Pi-hole failed to become healthy"
+          exit 1
+
+      - name: Display Pi-hole versions
+        run: |
+          docker exec pihole-integration-test pihole -v
+
+      - name: Provision integration test fixtures
+        run: |
+          python -m tests.live_integration.fixtures
+
+      - name: Run live integration tests
+        run: |
+          python -m unittest discover \
+            -s tests/live_integration -t . -v
+
+      - name: Collect Pi-hole logs on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 pihole-integration-test || true
+
+      - name: Remove Pi-hole test container
+        if: always()
+        run: |
+          docker rm -f -v pihole-integration-test || true
+
   build-and-test:
     name: Build and Test Image
-    needs: [unit-tests, integration-tests]
+    needs: [unit-tests, integration-tests, live-integration-tests]
     runs-on: ubuntu-latest
 
     steps:
