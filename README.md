@@ -1,4 +1,4 @@
-[![Docker CI and Publish](https://github.com/Breeze773/skylight-bridge/actions/workflows/docker.yml/badge.svg)](https://github.com/Breeze773/skylight-bridge/actions/workflows/docker.yml)
+[![Pipeline to Test Code and Publish artifacts](https://github.com/Breeze773/skylight-bridge/actions/workflows/main-pipeline.yml/badge.svg)](https://github.com/Breeze773/skylight-bridge/actions/workflows/main-pipeline.yml)
 # Skylight Bridge
 
 A lightweight, configuration-driven Python service that turns a Skylight Calendar checklist into a home automation control panel.
