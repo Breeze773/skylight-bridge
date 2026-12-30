@@ -4,23 +4,54 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - UI-emulator-tests-spike
+      - feature/android-emulator-poc
 
 permissions:
   contents: read
 
 jobs:
   android-emulator:
-    name: Android Emulator Smoke Test
+    name: Android Emulator and Appium Tests
 
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.24.0"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install Python E2E dependencies
+        run: |
+          python -m pip install -r requirements-e2e.txt
+          python -m pip check
+
+      - name: Install Appium
+        run: |
+          npm install -g appium@4.2.0
+          appium --version
+
+      - name: Install UiAutomator2
+        run: |
+          appium driver install uiautomator2@9.3.0
+          appium driver list --installed
 
       - name: Enable KVM hardware acceleration
         run: |
@@ -32,7 +63,7 @@ jobs:
 
           ls -l /dev/kvm
 
-      - name: Launch Android emulator
+      - name: Launch emulator and execute UI tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -42,13 +73,13 @@ jobs:
           avd-name: Skylight_POC
           emulator-boot-timeout: 600
           disable-animations: true
-          script: bash tests/e2e/android/emulator_smoke_test.sh
+          script: bash tests/e2e/android/run_appium_smoke_test.sh
 
-      - name: Upload emulator screenshot
+      - name: Upload Android test artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: android-emulator-screenshot
-          path: artifacts/android-emulator.png
+          name: android-e2e-artifacts
+          path: artifacts/
           if-no-files-found: warn
           retention-days: 7
